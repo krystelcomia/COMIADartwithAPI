@@ -4,99 +4,65 @@ import 'student.dart';
 
 class ApiService {
 
-  static const String baseUrl = "http://localhost/KRYSTELAPI/";
+  static const String _base = "http://localhost/kitephp/";
 
-  // LOGIN
-  static Future<Map<String, dynamic>> login(String username, String password) async {
+  // ── Auth ──────────────────────────────────────────────────
 
-    final response = await http.post(
-      Uri.parse("${baseUrl}login.php"),
-      headers: {
-        "Accept": "application/json"
-      },
-      body: {
-        "username": username,
-        "password": password
-      }
+  static Future<Map<String, dynamic>> login(
+      String username, String password) async {
+    final res = await http.post(
+      Uri.parse("${_base}auth.php?action=login"),
+      body: {"username": username, "password": password},
     );
-
-    return jsonDecode(response.body);
+    return jsonDecode(res.body);
   }
 
-  // REGISTER
   static Future<Map<String, dynamic>> register(
-      String firstname,
-      String lastname,
-      String username,
-      String password) async {
-
-    final response = await http.post(
-      Uri.parse("${baseUrl}register.php"),
-      headers: {
-        "Accept": "application/json"
-      },
+      String firstname, String lastname,
+      String username, String password) async {
+    final res = await http.post(
+      Uri.parse("${_base}auth.php?action=register"),
       body: {
         "firstname": firstname,
-        "lastname": lastname,
-        "username": username,
-        "password": password
-      }
+        "lastname":  lastname,
+        "username":  username,
+        "password":  password,
+      },
     );
-
-    return jsonDecode(response.body);
+    return jsonDecode(res.body);
   }
 
-  // GET STUDENTS
+  // ── Students ──────────────────────────────────────────────
+
   static Future<List<Student>> getStudents() async {
-
-    final response = await http.get(
-      Uri.parse("${baseUrl}get_students.php")
+    final res = await http.get(
+      Uri.parse("${_base}students.php?action=list"),
     );
-
-    List data = jsonDecode(response.body);
-
+    final List data = jsonDecode(res.body);
     return data.map((e) => Student.fromJson(e)).toList();
   }
 
-  // ADD STUDENT
   static Future<bool> addStudent(Student s) async {
-
-    final response = await http.post(
-      Uri.parse("${baseUrl}add_student.php"),
-      body: s.toJson()
+    final res = await http.post(
+      Uri.parse("${_base}students.php?action=add"),
+      body: s.toJson(),
     );
-
-    final data = jsonDecode(response.body);
-
-    return data["success"] ?? false;
+    return (jsonDecode(res.body)["success"] ?? false) == true;
   }
 
-  // EDIT STUDENT
   static Future<bool> editStudent(Student s) async {
-
-    final response = await http.post(
-      Uri.parse("${baseUrl}edit_student.php"),
-      body: s.toJson()
+    final res = await http.post(
+      Uri.parse("${_base}students.php?action=update"),
+      body: s.toJson(),
     );
-
-    final data = jsonDecode(response.body);
-
-    return data["success"] ?? false;
+    return (jsonDecode(res.body)["success"] ?? false) == true;
   }
 
-  // DELETE STUDENT
   static Future<bool> deleteStudent(String id) async {
-
-    final response = await http.post(
-      Uri.parse("${baseUrl}delete_student.php"),
-      body: {
-        "id": id
-      }
+    final res = await http.post(
+      Uri.parse("${_base}students.php?action=remove"),
+      body: {"id": id},
     );
-
-    final data = jsonDecode(response.body);
-
-    return data["success"] ?? false;
+    return (jsonDecode(res.body)["success"] ?? false) == true;
   }
-
 }
